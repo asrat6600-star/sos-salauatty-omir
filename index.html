@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f6">
+  <title>СОС — Салауатты өмір салты</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b26;
+      --muted: #687a73;
+      --green: #157a56;
+      --green-dark: #105e43;
+      --mint: #e8f4ed;
+      --line: #e3ebe6;
+      --paper: #fff;
+      --bg: #f5f8f6;
+      --orange: #fff4e5;
+      --shadow: 0 12px 35px rgba(27, 62, 46, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 1080px; padding: 22px 18px 48px; margin: auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; color: white; background: var(--green); font-size: 18px; }
+    .privacy-chip { display: flex; align-items: center; gap: 7px; color: var(--green-dark); background: var(--mint); border-radius: 99px; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: end; margin-bottom: 27px; }
+    .eyebrow { color: var(--green); font-size: 12px; text-transform: uppercase; letter-spacing: 1.3px; font-weight: 800; }
+    h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.04; letter-spacing: -2px; margin: 12px 0; }
+    .hero p { color: var(--muted); line-height: 1.65; margin: 0; max-width: 610px; }
+    .hero-note { padding: 17px 18px; background: #edf4ef; border-radius: 18px; color: var(--green-dark); font-size: 13px; line-height: 1.55; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr); gap: 20px; align-items: start; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 22px; }
+    .card h2 { font-size: 18px; margin: 0; letter-spacing: -.4px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .step { color: var(--muted); font-size: 12px; }
+    .fields { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #43564e; margin-bottom: 7px; }
+    input { width: 100%; padding: 12px 13px; border: 1px solid #dce6df; border-radius: 12px; background: #fbfdfb; color: var(--ink); outline: none; }
+    input:focus, button:focus-visible { outline: 3px solid #91ceb0; outline-offset: 2px; }
+    .exercise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 21px; }
+    .exercise { text-align: left; min-height: 76px; padding: 12px; background: #fbfdfb; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); }
+    .exercise strong { display: block; font-size: 14px; margin-top: 7px; }
+    .exercise span { font-size: 19px; }
+    .exercise[aria-pressed="true"] { border-color: var(--green); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green); }
+    .camera-frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #18251f; border-radius: 17px; margin-top: 20px; display: grid; place-items: center; }
+    video, canvas { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; transform: scaleX(-1); }
+    canvas { pointer-events: none; }
+    .camera-placeholder { position: relative; z-index: 1; text-align: center; color: #eaf3ed; padding: 22px; max-width: 290px; }
+    .camera-placeholder .cam-icon { font-size: 38px; margin-bottom: 8px; }
+    .camera-placeholder p { margin: 6px 0 0; font-size: 12px; color: #b6c8bd; line-height: 1.5; }
+    .camera-live { position: absolute; z-index: 2; top: 12px; left: 12px; background: rgba(15, 28, 22, .72); color: white; padding: 7px 10px; border-radius: 99px; font-size: 11px; }
+    .status { min-height: 22px; margin: 12px 1px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .btn { border: 0; border-radius: 12px; padding: 12px 14px; font-weight: 750; font-size: 13px; }
+    .btn-primary { color: white; background: var(--green); }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary { color: var(--green-dark); background: var(--mint); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 17px 0; }
+    .metric { padding: 15px; border-radius: 15px; background: #f5f8f6; }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .metric strong { display: block; font-size: 29px; letter-spacing: -1px; margin-top: 4px; }
+    .metric small { font-size: 13px; font-weight: 650; color: var(--muted); }
+    .demo-box { background: #f5f8f6; border-radius: 15px; padding: 14px; margin-top: 14px; }
+    .demo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 750; font-size: 13px; }
+    .demo-top span { color: #9a6014; font-size: 11px; background: var(--orange); border-radius: 99px; padding: 5px 8px; }
+    .demo-box p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 9px 0 12px; }
+    .demo-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .small-btn { border: 1px solid var(--line); background: white; color: var(--ink); border-radius: 10px; padding: 9px 11px; font-weight: 700; font-size: 12px; }
+    .info { margin-top: 17px; padding: 15px; border: 1px solid #e8eee9; border-radius: 15px; }
+    .info h3 { font-size: 13px; margin: 0 0 7px; }
+    .info p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
+    .safety { background: var(--orange); border-color: #f3e3ca; }
+    .foot { color: #84928b; font-size: 11px; text-align: center; margin: 21px 0 0; line-height: 1.5; }
+    @media (max-width: 760px) {
+      .wrap { padding: 17px 14px 32px; }
+      header { margin-bottom: 23px; }
+      .hero { grid-template-columns: 1fr; gap: 15px; margin-bottom: 18px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { padding: 18px; border-radius: 19px; }
+      h1 { letter-spacing: -1.5px; }
+    }
+    @media (max-width: 390px) {
+      .privacy-chip { font-size: 10px; padding: 8px; }
+      .exercise { padding: 10px 8px; }
+      .exercise strong { font-size: 12px; }
+      .fields { grid-template-columns: 1fr 96px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">С</div><span>СОС <span style="font-weight:500;color:#687a73">· Салауатты өмір салты</span></span></div>
+      <div class="privacy-chip"><span aria-hidden="true">●</span> Камера деректері құрылғыда қалады</div>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Қозғалыс · бақылау · әдет</div>
+        <h1 id="page-title">Қозғалысыңды<br>бақыла.</h1>
+        <p>Жаттығуды таңда, камераны қос және өз қарқыныңмен баста. Қайталаулар мен уақытты осы бетте көр.</p>
+      </div>
+      <div class="hero-note"><strong>Қалай жұмыс істейді?</strong><br>Камера дене нүктелерін құрылғының өзінде өңдейді. Жаттығу бейнесі серверге жіберілмейді. Дәл санау үшін жарық жақсы болып, денең толық кадрға сыйсын.</div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="setup-title">
+        <div class="section-head"><h2 id="setup-title">Баптау</h2><span class="step">01 · Өзің туралы</span></div>
+        <div class="fields">
+          <div><label for="person-name">Атың</label><input id="person-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Мысалы, Айдана"></div>
+          <div><label for="person-age">Жасың</label><input id="person-age" type="number" min="5" max="110" inputmode="numeric" placeholder="Жас"></div>
+        </div>
+
+        <div class="section-head" style="margin:22px 0 0"><h2>Жаттығу</h2><span class="step">02 · Біреуін таңда</span></div>
+        <div class="exercise-grid" role="group" aria-label="Жаттығуды таңдау">
+          <button class="exercise" type="button" data-exercise="pushup" aria-pressed="true"><span aria-hidden="true">↗</span><strong>Отжимание</strong></button>
+          <button class="exercise" type="button" data-exercise="squat" aria-pressed="false"><span aria-hidden="true">↓</span><strong>Отырып-тұру</strong></button>
+          <button class="exercise" type="button" data-exercise="situp" aria-pressed="false"><span aria-hidden="true">⌁</span><strong>Пресс</strong></button>
+        </div>
+
+        <div class="camera-frame" id="camera-frame">
+          <video id="video" playsinline muted aria-label="Камера көрінісі" hidden></video>
+          <canvas id="overlay" hidden></canvas>
+          <div class="camera-placeholder" id="camera-placeholder">
+            <div class="cam-icon" aria-hidden="true">◉</div>
+            <strong>Камера әзірге қосылмаған</strong>
+            <p>Камераға рұқсат беріп, толық денеңді кадрға орналастыр.</p>
+          </div>
+          <div class="camera-live" id="camera-live" hidden>● Тікелей бақылау</div>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite">Камера режиміне интернет және HTTPS не localhost арқылы ашу қажет.</div>
+        <div class="actions">
+          <button class="btn btn-primary" id="camera-start" type="button">Камерамен бастау</button>
+          <button class="btn btn-secondary" id="stop" type="button" disabled>Тоқтату</button>
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Нәтиже</h2><span class="step" id="welcome">Дайынсың ба?</span></div>
+        <div class="step" id="profile-summary" style="margin:-9px 0 12px">Атың мен жасыңды енгізсең, профилің осында көрінеді.</div>
+        <div class="metrics">
+          <div class="metric"><span>Қайталау</span><strong id="reps">0</strong><small>рет</small></div>
+          <div class="metric"><span>Уақыт</span><strong id="time">00:00</strong><small>мин : сек</small></div>
+        </div>
+        <div class="demo-box">
+          <div class="demo-top">Камерасыз демо <span>САНАҚ ҮЛГІСІ</span></div>
+          <p>Камера істемесе, таймерді қосып, батырмамен қайталауды қолмен белгіле. Бұл режим қозғалысты өзі анықтамайды.</p>
+          <div class="demo-actions">
+            <button class="small-btn" id="demo-toggle" type="button">Демо таймерін бастау</button>
+            <button class="small-btn" id="demo-rep" type="button" disabled>+1 қайталау</button>
+          </div>
+        </div>
+        <div class="info" id="norm-info">
+          <h3>Жасқа сай норма туралы</h3>
+          <p id="norm-text">Нақты норма жасқа ғана емес, тәжірибе мен денсаулыққа да байланысты. Бұл бет медициналық норма белгілемейді — өзіңді жайлы сезінетін қарқынды таңда.</p>
+        </div>
+        <div class="info safety" id="safety-info" hidden>
+          <h3>Қауіпсіздік ескертуі</h3>
+          <p>Жасөспірім болсаң, жаттығуды асықпай орындап, ауырсыну не жайсыздық сезілсе тоқта. Қажет болса, ересек адамнан немесе маманнан кеңес ал.</p>
+        </div>
+        <p class="foot">Санау — шамамен алынған көмекші көрсеткіш. Қалыпты өзіңе ыңғайлап орында; ауырсыну болса жаттығуды тоқтат.</p>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.22.0/dist/tf-converter.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0/dist/tf-backend-webgl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const video = $("video");
+      const canvas = $("overlay");
+      const ctx = canvas.getContext("2d");
+      const status = $("status");
+      const cameraStart = $("camera-start");
+      const stopButton = $("stop");
+      const demoToggle = $("demo-toggle");
+      const demoRep = $("demo-rep");
+      const repsView = $("reps");
+      const timeView = $("time");
+      const exercises = {
+        pushup: { label: "Отжимание", down: 90, up: 155 },
+        squat: { label: "Отырып-тұру", down: 105, up: 160 },
+        situp: { label: "Пресс", down: 110, up: 150 }
+      };
+      let selected = "pushup";
+      let detector = null;
+      let stream = null;
+      let active = false;
+      let demo = false;
+      let phase = "ready";
+      let reps = 0;
+      let startedAt = 0;
+      let elapsedBeforeStart = 0;
+      let lastPoseAt = 0;
+
+      function setStatus(message) { status.textContent = message; }
+      function updateMetrics() {
+        repsView.textContent = String(reps);
+        const total = elapsedBeforeStart + (active || demo ? Date.now() - startedAt : 0);
+        const seconds = Math.floor(total / 1000);
+        timeView.textContent = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+      }
+      function startClock() {
+        elapsedBeforeStart = 0;
+        startedAt = Date.now();
+        reps = 0;
+        phase = "ready";
+        updateMetrics();
+      }
+      function setExercise(key) {
+        if (active || demo) return;
+        selected = key;
+        document.querySelectorAll(".exercise").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.exercise === key));
+        });
+      }
+      document.querySelectorAll(".exercise").forEach((button) => {
+        button.addEventListener("click", () => setExercise(button.dataset.exercise));
+      });
+
+      function angle(a, b, c) {
+        const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+        let degrees = Math.abs(radians * 180 / Math.PI);
+        if (degrees > 180) degrees = 360 - degrees;
+        return degrees;
+      }
+      function keypoint(pose, name) {
+        return pose.keypoints.find((point) => point.name === name && point.score > 0.35);
+      }
+      function visibleTriple(pose, names) {
+        const points = names.map((name) => keypoint(pose, name));
+        return points.every(Boolean) ? points : null;
+      }
+      function exerciseAngle(pose) {
+        const sets = selected === "pushup"
+          ? [["left_shoulder", "left_elbow", "left_wrist"], ["right_shoulder", "right_elbow", "right_wrist"]]
+          : selected === "squat"
+            ? [["left_hip", "left_knee", "left_ankle"], ["right_hip", "right_knee", "right_ankle"]]
+            : [["left_shoulder", "left_hip", "left_knee"], ["right_shoulder", "right_hip", "right_knee"]];
+        const points = visibleTriple(pose, sets[0]) || visibleTriple(pose, sets[1]);
+        return points ? angle(points[0], points[1], points[2]) : null;
+      }
+      function drawPose(pose) {
+        const width = video.videoWidth;
+        const height = video.videoHeight;
+        if (!width || !height) return;
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        ctx.clearRect(0, 0, width, height);
+        const links = [
+          ["left_shoulder", "left_elbow"], ["left_elbow", "left_wrist"],
+          ["right_shoulder", "right_elbow"], ["right_elbow", "right_wrist"],
+          ["left_shoulder", "right_shoulder"], ["left_shoulder", "left_hip"],
+          ["right_shoulder", "right_hip"], ["left_hip", "right_hip"],
+          ["left_hip", "left_knee"], ["left_knee", "left_ankle"],
+          ["right_hip", "right_knee"], ["right_knee", "right_ankle"]
+        ];
+        const points = Object.fromEntries(pose.keypoints.map((point) => [point.name, point]));
+        ctx.strokeStyle = "#72e0a6";
+        ctx.lineWidth = Math.max(3, width / 180);
+        links.forEach(([a, b]) => {
+          if (points[a] && points[b] && points[a].score > .3 && points[b].score > .3) {
+            ctx.beginPath();
+            ctx.moveTo(points[a].x, points[a].y);
+            ctx.lineTo(points[b].x, points[b].y);
+            ctx.stroke();
+          }
+        });
+        pose.keypoints.forEach((point) => {
+          if (point.score > .35) {
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, Math.max(4, width / 100), 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+        });
+      }
+      function countPose(pose) {
+        const currentAngle = exerciseAngle(pose);
+        if (currentAngle === null) {
+          if (Date.now() - lastPoseAt > 1800) setStatus("Денең толық көрінбей тұр. Камераны алысырақ қойып, жарықты жақсарт.");
+          return;
+        }
+        lastPoseAt = Date.now();
+        const exercise = exercises[selected];
+        if (currentAngle < exercise.down) phase = "down";
+        if (currentAngle > exercise.up && phase === "down") {
+          reps += 1;
+          phase = "up";
+          updateMetrics();
+          setStatus(exercise.label + " — " + reps + " рет. Қарқыныңды жайлы ұста.");
+        } else if (phase === "ready") {
+          setStatus("Денең көрініп тұр. Қозғалысты толық орында — қайталауды автоматты санаймын.");
+        }
+      }
+      async function detectLoop() {
+        if (!active || !detector) return;
+        try {
+          const poses = await detector.estimatePoses(video, { maxPoses: 1, flipHorizontal: false });
+          if (poses[0]) {
+            drawPose(poses[0]);
+            countPose(poses[0]);
+          } else {
+            setStatus("Дене табылмады. Кадрға толық сыйып, жарық жерге орналастыр.");
+          }
+        } catch (error) {
+          if (active) setStatus("Қозғалысты талдау қатесі: " + error.message);
+        }
+        if (active) window.setTimeout(detectLoop, 80);
+      }
+      async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setStatus("Бұл браузер камераны қолдамайды. HTTPS немесе localhost арқылы ашып көр, не демо режимін пайдалан.");
+          return;
+        }
+        cameraStart.disabled = true;
+        setStatus("Камераға рұқсат күтілуде…");
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          video.srcObject = stream;
+          await video.play();
+          if (!window.tf || !window.poseDetection) throw new Error("Pose estimation кітапханасы жүктелмеді. Интернет байланысын тексер.");
+          setStatus("Қозғалысты тану моделі жүктелуде…");
+          await tf.setBackend("webgl");
+          await tf.ready();
+          detector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, {
+            modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING
+          });
+          $("camera-placeholder").hidden = true;
+          $("camera-live").hidden = false;
+          video.hidden = false;
+          canvas.hidden = false;
+          active = true;
+          demo = false;
+          demoToggle.textContent = "Демо таймерін бастау";
+          demoRep.disabled = true;
+          cameraStart.textContent = "Камера қосулы";
+          stopButton.disabled = false;
+          startClock();
+          setStatus("Дайын. Камера денеңді толық көрсе, қайталауды санаймын.");
+          detectLoop();
+        } catch (error) {
+          stopCamera();
+          cameraStart.disabled = false;
+          const message = error.name === "NotAllowedError"
+            ? "Камераға рұқсат берілмеді. Браузер параметрлерінен рұқсат бер немесе демо режимін пайдалан."
+            : error.name === "NotFoundError"
+              ? "Камера табылмады. Камерасыз демо режимін пайдалан."
+              : error.message || "Камераны іске қосу мүмкін болмады.";
+          setStatus(message);
+        }
+      }
+      function stopCamera() {
+        if (active) elapsedBeforeStart += Date.now() - startedAt;
+        active = false;
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+        video.srcObject = null;
+        video.hidden = true;
+        canvas.hidden = true;
+        $("camera-placeholder").hidden = false;
+        $("camera-live").hidden = true;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (detector) detector.dispose();
+        detector = null;
+        cameraStart.disabled = false;
+        cameraStart.textContent = "Камерамен бастау";
+        stopButton.disabled = true;
+        updateMetrics();
+      }
+      function stopDemo() {
+        if (demo) {
+          elapsedBeforeStart += Date.now() - startedAt;
+          demo = false;
+          demoToggle.textContent = "Демо таймерін жалғастыру";
+          demoRep.disabled = true;
+          stopButton.disabled = true;
+          document.querySelectorAll(".exercise").forEach((button) => button.disabled = false);
+          updateMetrics();
+        }
+      }
+      cameraStart.addEventListener("click", startCamera);
+      stopButton.addEventListener("click", () => {
+        if (active) {
+          stopCamera();
+          setStatus("Камера тоқтатылды. Нәтиже осы бетте көрсетіліп тұр.");
+        } else {
+          stopDemo();
+          setStatus("Демо тоқтатылды. Нәтиже осы бетте көрсетіліп тұр.");
+        }
+      });
+      demoToggle.addEventListener("click", () => {
+        if (active) return;
+        if (!demo) {
+          if (elapsedBeforeStart === 0 && reps === 0) startClock();
+          startedAt = Date.now();
+          demo = true;
+          demoToggle.textContent = "Демо таймерін тоқтату";
+          demoRep.disabled = false;
+          stopButton.disabled = false;
+          document.querySelectorAll(".exercise").forEach((button) => button.disabled = true);
+          setStatus("Демо таймері жүріп тұр. Қайталауды қолмен белгіле.");
+        } else {
+          stopDemo();
+          setStatus("Демо таймері тоқтады. Нәтижені жалғастыруға болады.");
+        }
+      });
+      demoRep.addEventListener("click", () => {
+        if (demo) { reps += 1; updateMetrics(); }
+      });
+      $("person-name").addEventListener("input", (event) => {
+        const name = event.target.value.trim();
+        $("welcome").textContent = name ? name + ", сәттілік!" : "Дайынсың ба?";
+        updateProfile();
+      });
+      $("person-age").addEventListener("input", (event) => {
+        const age = Number(event.target.value);
+        $("safety-info").hidden = !(age >= 5 && age <= 17);
+        updateProfile();
+      });
+      function updateProfile() {
+        const name = $("person-name").value.trim();
+        const age = Number($("person-age").value);
+        const parts = [];
+        if (name) parts.push(name);
+        if (age >= 5 && age <= 110) parts.push(age + " жас");
+        $("profile-summary").textContent = parts.length ? parts.join(" · ") : "Атың мен жасыңды енгізсең, профилің осында көрінеді.";
+      }
+      window.setInterval(updateMetrics, 500);
+      window.addEventListener("beforeunload", stopCamera);
+    })();
+  </script>
+</body>
+</html>
