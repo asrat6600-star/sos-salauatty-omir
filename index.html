@@ -259,9 +259,9 @@
       const poseStage = $("pose-stage");
       const poseAngle = $("pose-angle");
       const exercises = {
-        pushup: { label: "Отжимание", down: 100, up: 145 },
-        squat: { label: "Отырып-тұру", down: 110, up: 150 },
-        situp: { label: "Пресс", down: 110, up: 150 }
+        pushup: { label: "Отжимание", startMin: 115, minExcursion: 35 },
+        squat: { label: "Отырып-тұру", startMin: 120, minExcursion: 35 },
+        situp: { label: "Пресс", startMin: 130, minExcursion: 35 }
       };
       let selected = "pushup";
       let detector = null;
@@ -271,6 +271,8 @@
       let demo = false;
       let phase = "ready";
       let smoothedAngle = null;
+      let topAngle = null;
+      let bottomAngle = null;
       let downFrames = 0;
       let upFrames = 0;
       let lastRepAt = 0;
@@ -320,12 +322,14 @@
         startedAt = Date.now();
         reps = 0;
         resetPoseCounter();
-        lastPoseAt = 0;
+        lastPoseAt = Date.now();
         updateMetrics();
       }
       function resetPoseCounter() {
         phase = "ready";
         smoothedAngle = null;
+        topAngle = null;
+        bottomAngle = null;
         downFrames = 0;
         upFrames = 0;
         lastRepAt = 0;
@@ -434,59 +438,64 @@
         poseAngle.textContent = Math.round(smoothedAngle) + "°";
         const exercise = exercises[selected];
         if (phase === "ready") {
-          if (smoothedAngle > exercise.up) {
+          if (smoothedAngle >= exercise.startMin) {
             phase = "up";
+            topAngle = smoothedAngle;
             downFrames = 0;
-            poseStage.textContent = "Жоғарғы қалып — төмен түс";
-            setStatus("Денең көрініп тұр. Қозғалысты толық орында — төмен түсіп, қайта көтерілгенде санаймын.");
-          } else if (smoothedAngle < exercise.down) {
-            downFrames += 1;
-            poseStage.textContent = "Төменгі қалыпты ұстап тұр…";
-            if (downFrames >= 2) {
-              phase = "down";
-              upFrames = 0;
-              poseStage.textContent = "Төменгі қалып — қайта көтеріл";
-            }
+            poseStage.textContent = "Бастапқы қалып табылды — қозғалысты баста";
+            setStatus("Бастапқы қалып анықталды. Толық төмен түсіп, қайта бастапқы қалыпқа оралғанда бір рет санаймын.");
           } else {
-            downFrames = 0;
-            poseStage.textContent = "Бастапқы қалыпқа толық түзел";
+            poseStage.textContent = "Бастапқы қалыпты түзет · бұрышты толық аш";
           }
           return;
         }
         if (phase === "up") {
-          if (smoothedAngle < exercise.down) {
+          if (smoothedAngle > topAngle - 12) {
+            topAngle = topAngle * 0.92 + smoothedAngle * 0.08;
+            downFrames = 0;
+            poseStage.textContent = "Бастапқы қалып — төмен түс";
+          } else if (smoothedAngle < topAngle - Math.max(28, exercise.minExcursion * 0.8)) {
             downFrames += 1;
             if (downFrames >= 2) {
               phase = "down";
+              bottomAngle = smoothedAngle;
               downFrames = 0;
               upFrames = 0;
-              poseStage.textContent = "Төменгі қалып — қайта көтеріл";
+              poseStage.textContent = "Төменгі нүкте — қайта бастапқы қалыпқа орал";
             } else {
-              poseStage.textContent = "Төмен түсіп жатырсың…";
+              poseStage.textContent = "Қозғалыс тіркелді — төмен түс";
             }
-          } else if (smoothedAngle > exercise.up) {
+          } else {
             downFrames = 0;
-            poseStage.textContent = "Жоғарғы қалып — төмен түс";
+            poseStage.textContent = "Қозғалысты толықтау орында";
           }
           return;
         }
-        if (smoothedAngle > exercise.up) {
+        bottomAngle = Math.min(bottomAngle, smoothedAngle);
+        if (smoothedAngle > topAngle - 12) {
           upFrames += 1;
-          if (upFrames >= 2 && Date.now() - lastRepAt >= 650) {
-            reps += 1;
+          if (upFrames >= 2) {
+            const excursion = topAngle - bottomAngle;
             phase = "up";
             upFrames = 0;
             downFrames = 0;
-            lastRepAt = Date.now();
-            updateMetrics();
-            poseStage.textContent = "Толық қайталау орындалды";
-            setStatus(exercise.label + " — " + reps + " рет. Толық қозғалыс есептелді.");
+            if (excursion >= exercise.minExcursion && Date.now() - lastRepAt >= 300) {
+              reps += 1;
+              lastRepAt = Date.now();
+              updateMetrics();
+              poseStage.textContent = "Толық қозғалыс орындалды";
+              setStatus(exercise.label + " — " + reps + " рет. Толық қозғалыс есептелді.");
+            } else {
+              poseStage.textContent = "Қозғалыс қысқа болды — келесіде төменірек түс";
+            }
+            topAngle = Math.max(topAngle, smoothedAngle);
+            bottomAngle = null;
           } else {
-            poseStage.textContent = "Жоғары көтеріліп жатырсың…";
+            poseStage.textContent = "Бастапқы қалыпқа қайтып жатырсың…";
           }
         } else {
           upFrames = 0;
-          if (smoothedAngle <= exercise.down) poseStage.textContent = "Төменгі қалып — қайта көтеріл";
+          poseStage.textContent = "Төменгі нүкте — қайта бастапқы қалыпқа орал";
         }
       }
       async function detectLoop() {
