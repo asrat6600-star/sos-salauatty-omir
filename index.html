@@ -62,6 +62,8 @@
     .camera-placeholder .cam-icon { font-size: 38px; margin-bottom: 8px; }
     .camera-placeholder p { margin: 6px 0 0; font-size: 12px; color: #b6c8bd; line-height: 1.5; }
     .camera-live { position: absolute; z-index: 2; top: 12px; left: 12px; background: rgba(15, 28, 22, .72); color: white; padding: 7px 10px; border-radius: 99px; font-size: 11px; backdrop-filter: blur(8px); }
+    .pose-readout { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid #e3eee6; border-radius: 12px; background: #f5faf6; color: var(--green-dark); font-size: 11px; }
+    .pose-readout strong { min-width: 46px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
     .status { min-height: 22px; margin: 12px 1px; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .btn { border: 0; border-radius: 13px; padding: 13px 14px; font-weight: 750; font-size: 13px; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
@@ -165,6 +167,7 @@
           </div>
           <div class="camera-live" id="camera-live" hidden>● Тікелей бақылау</div>
         </div>
+        <div class="pose-readout" aria-live="polite"><span id="pose-stage">Камераны қосып, бастапқы қалыпқа тұр.</span><strong id="pose-angle">—°</strong></div>
         <div class="status" id="status" role="status" aria-live="polite">Камера режиміне интернет және HTTPS не localhost арқылы ашу қажет.</div>
         <div class="actions">
           <button class="btn btn-primary" id="camera-start" type="button">Камерамен бастау</button>
@@ -185,7 +188,7 @@
             </div>
             <small>рет · қолмен түзетуге болады</small>
           </div>
-          <div class="metric"><span>Өткен уақыт</span><strong id="time">00:00</strong><small>мин : сек</small></div>
+          <div class="metric"><span>Өткен уақыт</span><strong id="time">0</strong><small>секунд</small></div>
         </div>
         <div class="goal-box">
           <div class="section-head" style="margin-bottom:12px">
@@ -194,15 +197,15 @@
           </div>
           <div class="goal-fields">
             <div><label for="rep-goal">Қайталау мақсаты</label><input id="rep-goal" type="number" min="1" max="9999" step="1" value="12" inputmode="numeric"></div>
-            <div><label for="time-goal">Уақыт мақсаты · мин</label><input id="time-goal" type="number" min="1" max="240" step="1" value="5" inputmode="numeric"></div>
+            <div><label for="time-goal">Уақыт мақсаты · секунд</label><input id="time-goal" type="number" min="1" max="3600" step="1" value="60" inputmode="numeric"></div>
           </div>
           <div class="goal-progress">
             <div class="goal-progress-row"><span>Қайталау</span><span id="rep-progress-label">0 / 12</span></div>
             <div class="progress-track" role="progressbar" aria-label="Қайталау мақсатының орындалуы" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div class="progress-fill" id="rep-progress"></div></div>
           </div>
           <div class="goal-progress">
-            <div class="goal-progress-row"><span>Уақыт</span><span id="time-progress-label">00:00 / 05:00</span></div>
-            <div class="progress-track" role="progressbar" aria-label="Уақыт мақсатының орындалуы" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0"><div class="progress-fill" id="time-progress"></div></div>
+            <div class="goal-progress-row"><span>Уақыт</span><span id="time-progress-label">0 / 60 сек</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Уақыт мақсатының орындалуы" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><div class="progress-fill" id="time-progress"></div></div>
           </div>
           <p class="goal-feedback" id="goal-feedback" aria-live="polite">Мақсаттарыңды өзіңе ыңғайлап қой.</p>
         </div>
@@ -253,9 +256,11 @@
       const repProgressTrack = repProgress.parentElement;
       const timeProgressTrack = timeProgress.parentElement;
       const goalFeedback = $("goal-feedback");
+      const poseStage = $("pose-stage");
+      const poseAngle = $("pose-angle");
       const exercises = {
-        pushup: { label: "Отжимание", down: 90, up: 155 },
-        squat: { label: "Отырып-тұру", down: 105, up: 160 },
+        pushup: { label: "Отжимание", down: 100, up: 145 },
+        squat: { label: "Отырып-тұру", down: 110, up: 150 },
         situp: { label: "Пресс", down: 110, up: 150 }
       };
       let selected = "pushup";
@@ -265,6 +270,11 @@
       let starting = false;
       let demo = false;
       let phase = "ready";
+      let smoothedAngle = null;
+      let downFrames = 0;
+      let upFrames = 0;
+      let lastRepAt = 0;
+      let poseLost = false;
       let reps = 0;
       let startedAt = 0;
       let elapsedBeforeStart = 0;
@@ -275,24 +285,21 @@
         const value = Number(input.value);
         return Number.isFinite(value) && value >= min ? Math.min(Math.floor(value), max) : fallback;
       }
-      function formatTime(seconds) {
-        return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
-      }
       function updateMetrics() {
         repsView.textContent = String(reps);
         const total = elapsedBeforeStart + (active || demo ? Date.now() - startedAt : 0);
         const seconds = Math.floor(total / 1000);
         const repGoal = getGoal(repGoalInput, 12, 1, 9999);
-        const timeGoal = getGoal(timeGoalInput, 5, 1, 240) * 60;
+        const timeGoal = getGoal(timeGoalInput, 60, 1, 3600);
         const repPercent = Math.min(100, reps / repGoal * 100);
         const timePercent = Math.min(100, seconds / timeGoal * 100);
         const repReached = reps >= repGoal;
         const timeReached = seconds >= timeGoal;
-        timeView.textContent = formatTime(seconds);
+        timeView.textContent = String(seconds);
         repProgress.style.width = repPercent + "%";
         timeProgress.style.width = timePercent + "%";
         $("rep-progress-label").textContent = reps + " / " + repGoal;
-        $("time-progress-label").textContent = formatTime(seconds) + " / " + formatTime(timeGoal);
+        $("time-progress-label").textContent = seconds + " / " + timeGoal + " сек";
         repProgressTrack.setAttribute("aria-valuemax", String(repGoal));
         repProgressTrack.setAttribute("aria-valuenow", String(Math.min(reps, repGoal)));
         timeProgressTrack.setAttribute("aria-valuemax", String(timeGoal));
@@ -312,12 +319,32 @@
         elapsedBeforeStart = 0;
         startedAt = Date.now();
         reps = 0;
-        phase = "ready";
+        resetPoseCounter();
+        lastPoseAt = 0;
         updateMetrics();
+      }
+      function resetPoseCounter() {
+        phase = "ready";
+        smoothedAngle = null;
+        downFrames = 0;
+        upFrames = 0;
+        lastRepAt = 0;
+        poseLost = false;
+        poseStage.textContent = "Қимылды күтіп тұр";
+        poseAngle.textContent = "—°";
+      }
+      function reportPoseLost(message) {
+        if (Date.now() - lastPoseAt <= 1800 || poseLost) return;
+        resetPoseCounter();
+        poseLost = true;
+        poseStage.textContent = "Буындар көрінбейді — қырынан тұр";
+        poseAngle.textContent = "—°";
+        setStatus(message);
       }
       function setExercise(key) {
         if (active || demo) return;
         selected = key;
+        resetPoseCounter();
         document.querySelectorAll(".exercise").forEach((button) => {
           button.setAttribute("aria-pressed", String(button.dataset.exercise === key));
         });
@@ -337,7 +364,7 @@
         return degrees;
       }
       function keypoint(pose, name) {
-        return pose.keypoints.find((point) => point.name === name && point.score > 0.35);
+        return pose.keypoints.find((point) => point.name === name && point.score > 0.25);
       }
       function visibleTriple(pose, names) {
         const points = names.map((name) => keypoint(pose, name));
@@ -349,7 +376,13 @@
           : selected === "squat"
             ? [["left_hip", "left_knee", "left_ankle"], ["right_hip", "right_knee", "right_ankle"]]
             : [["left_shoulder", "left_hip", "left_knee"], ["right_shoulder", "right_hip", "right_knee"]];
-        const points = visibleTriple(pose, sets[0]) || visibleTriple(pose, sets[1]);
+        const points = sets
+          .map((set) => visibleTriple(pose, set))
+          .filter(Boolean)
+          .sort((a, b) => {
+            const confidence = (points) => points.reduce((sum, point) => sum + point.score, 0) / points.length;
+            return confidence(b) - confidence(a);
+          })[0];
         return points ? angle(points[0], points[1], points[2]) : null;
       }
       function drawPose(pose) {
@@ -392,19 +425,68 @@
       function countPose(pose) {
         const currentAngle = exerciseAngle(pose);
         if (currentAngle === null) {
-          if (Date.now() - lastPoseAt > 1800) setStatus("Денең толық көрінбей тұр. Камераны алысырақ қойып, жарықты жақсарт.");
+          reportPoseLost("Қажетті буындар көрінбей тұр. Денеңді қырынан толық кадрға түсіріп, жарықты жақсарт.");
           return;
         }
         lastPoseAt = Date.now();
+        poseLost = false;
+        smoothedAngle = smoothedAngle === null ? currentAngle : smoothedAngle * 0.55 + currentAngle * 0.45;
+        poseAngle.textContent = Math.round(smoothedAngle) + "°";
         const exercise = exercises[selected];
-        if (currentAngle < exercise.down) phase = "down";
-        if (currentAngle > exercise.up && phase === "down") {
-          reps += 1;
-          phase = "up";
-          updateMetrics();
-          setStatus(exercise.label + " — " + reps + " рет. Қарқыныңды жайлы ұста.");
-        } else if (phase === "ready") {
-          setStatus("Денең көрініп тұр. Қозғалысты толық орында — қайталауды автоматты санаймын.");
+        if (phase === "ready") {
+          if (smoothedAngle > exercise.up) {
+            phase = "up";
+            downFrames = 0;
+            poseStage.textContent = "Жоғарғы қалып — төмен түс";
+            setStatus("Денең көрініп тұр. Қозғалысты толық орында — төмен түсіп, қайта көтерілгенде санаймын.");
+          } else if (smoothedAngle < exercise.down) {
+            downFrames += 1;
+            poseStage.textContent = "Төменгі қалыпты ұстап тұр…";
+            if (downFrames >= 2) {
+              phase = "down";
+              upFrames = 0;
+              poseStage.textContent = "Төменгі қалып — қайта көтеріл";
+            }
+          } else {
+            downFrames = 0;
+            poseStage.textContent = "Бастапқы қалыпқа толық түзел";
+          }
+          return;
+        }
+        if (phase === "up") {
+          if (smoothedAngle < exercise.down) {
+            downFrames += 1;
+            if (downFrames >= 2) {
+              phase = "down";
+              downFrames = 0;
+              upFrames = 0;
+              poseStage.textContent = "Төменгі қалып — қайта көтеріл";
+            } else {
+              poseStage.textContent = "Төмен түсіп жатырсың…";
+            }
+          } else if (smoothedAngle > exercise.up) {
+            downFrames = 0;
+            poseStage.textContent = "Жоғарғы қалып — төмен түс";
+          }
+          return;
+        }
+        if (smoothedAngle > exercise.up) {
+          upFrames += 1;
+          if (upFrames >= 2 && Date.now() - lastRepAt >= 650) {
+            reps += 1;
+            phase = "up";
+            upFrames = 0;
+            downFrames = 0;
+            lastRepAt = Date.now();
+            updateMetrics();
+            poseStage.textContent = "Толық қайталау орындалды";
+            setStatus(exercise.label + " — " + reps + " рет. Толық қозғалыс есептелді.");
+          } else {
+            poseStage.textContent = "Жоғары көтеріліп жатырсың…";
+          }
+        } else {
+          upFrames = 0;
+          if (smoothedAngle <= exercise.down) poseStage.textContent = "Төменгі қалып — қайта көтеріл";
         }
       }
       async function detectLoop() {
@@ -415,7 +497,7 @@
             drawPose(poses[0]);
             countPose(poses[0]);
           } else {
-            setStatus("Дене табылмады. Кадрға толық сыйып, жарық жерге орналастыр.");
+            reportPoseLost("Дене табылмады. Кадрға толық сыйып, жарық жерге орналастыр.");
           }
         } catch (error) {
           if (active) setStatus("Қозғалысты талдау қатесі: " + error.message);
@@ -457,6 +539,7 @@
           setExerciseButtonsDisabled(true);
           startClock();
           setStatus("Камера қосылды. Видео қазір көрсетіліп тұр, қозғалысты тану моделі жүктелуде…");
+          resetPoseCounter();
           if (!window.tf || !window.poseDetection) throw new Error("Pose estimation кітапханасы жүктелмеді. Интернет байланысын тексер.");
           try {
             const webglReady = await tf.setBackend("webgl");
@@ -476,7 +559,7 @@
           detector = nextDetector;
           canvas.hidden = false;
           $("camera-live").textContent = "● Тікелей бақылау";
-          setStatus("Дайын. Денең толық көрінсін; отжимание мен отырып-тұруда камераға қырынан тұр. Қайталауды автоматты санаймын.");
+          setStatus("Дайын. Денең толық көрінсін; қырынан тұрып, бастапқы қалыпқа түзел. Толық қайталауды автоматты санаймын.");
           detectLoop();
         } catch (error) {
           if (active) {
@@ -575,7 +658,7 @@
       repGoalInput.addEventListener("input", updateMetrics);
       timeGoalInput.addEventListener("input", updateMetrics);
       repGoalInput.addEventListener("change", () => normalizeGoal(repGoalInput, 1, 9999));
-      timeGoalInput.addEventListener("change", () => normalizeGoal(timeGoalInput, 1, 240));
+      timeGoalInput.addEventListener("change", () => normalizeGoal(timeGoalInput, 1, 3600));
       $("person-name").addEventListener("input", (event) => {
         const name = event.target.value.trim();
         $("welcome").textContent = name ? name + ", сәттілік!" : "Дайынсың ба?";
