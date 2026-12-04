@@ -107,7 +107,7 @@
         <h1 id="page-title">Қозғалысыңды<br>бақыла.</h1>
         <p>Жаттығуды таңда, камераны қос және өз қарқыныңмен баста. Қайталаулар мен уақытты осы бетте көр.</p>
       </div>
-      <div class="hero-note"><strong>Қалай жұмыс істейді?</strong><br>Камера дене нүктелерін құрылғының өзінде өңдейді. Жаттығу бейнесі серверге жіберілмейді. Дәл санау үшін жарық жақсы болып, денең толық кадрға сыйсын.</div>
+      <div class="hero-note"><strong>Қалай жұмыс істейді?</strong><br>Камера дене нүктелерін құрылғының өзінде өңдейді. Жаттығу бейнесі серверге жіберілмейді. Дәл санау үшін жарық жақсы болып, денең толық кадрға сыйсын. Отжимание мен отырып-тұруды камераға қырынан орындаған дұрыс.</div>
     </section>
 
     <div class="grid">
@@ -131,7 +131,7 @@
           <div class="camera-placeholder" id="camera-placeholder">
             <div class="cam-icon" aria-hidden="true">◉</div>
             <strong>Камера әзірге қосылмаған</strong>
-            <p>Камераға рұқсат беріп, толық денеңді кадрға орналастыр.</p>
+            <p>Камераға рұқсат беріп, жарық жерде толық денеңді кадрға орналастыр. Отжимание мен отырып-тұру үшін қырынан тұрған дұрыс.</p>
           </div>
           <div class="camera-live" id="camera-live" hidden>● Тікелей бақылау</div>
         </div>
@@ -173,6 +173,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.22.0/dist/tf-converter.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0/dist/tf-backend-webgl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-cpu@4.22.0/dist/tf-backend-cpu.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
   <script>
     (() => {
@@ -196,6 +197,7 @@
       let detector = null;
       let stream = null;
       let active = false;
+      let starting = false;
       let demo = false;
       let phase = "ready";
       let reps = 0;
@@ -223,6 +225,9 @@
         document.querySelectorAll(".exercise").forEach((button) => {
           button.setAttribute("aria-pressed", String(button.dataset.exercise === key));
         });
+      }
+      function setExerciseButtonsDisabled(disabled) {
+        document.querySelectorAll(".exercise").forEach((button) => { button.disabled = disabled; });
       }
       document.querySelectorAll(".exercise").forEach((button) => {
         button.addEventListener("click", () => setExercise(button.dataset.exercise));
@@ -321,43 +326,78 @@
         if (active) window.setTimeout(detectLoop, 80);
       }
       async function startCamera() {
+        if (starting || active) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           setStatus("Бұл браузер камераны қолдамайды. HTTPS немесе localhost арқылы ашып көр, не демо режимін пайдалан.");
           return;
         }
+        starting = true;
         cameraStart.disabled = true;
         setStatus("Камераға рұқсат күтілуде…");
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "user" },
+              width: { ideal: 640 },
+              height: { ideal: 480 }
+            },
+            audio: false
+          });
           video.srcObject = stream;
           await video.play();
-          if (!window.tf || !window.poseDetection) throw new Error("Pose estimation кітапханасы жүктелмеді. Интернет байланысын тексер.");
-          setStatus("Қозғалысты тану моделі жүктелуде…");
-          await tf.setBackend("webgl");
-          await tf.ready();
-          detector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, {
-            modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING
-          });
           $("camera-placeholder").hidden = true;
           $("camera-live").hidden = false;
+          $("camera-live").textContent = "● Камера қосулы · модель жүктелуде";
           video.hidden = false;
-          canvas.hidden = false;
+          canvas.hidden = true;
           active = true;
+          starting = false;
           demo = false;
           demoToggle.textContent = "Демо таймерін бастау";
           demoRep.disabled = true;
           cameraStart.textContent = "Камера қосулы";
           stopButton.disabled = false;
+          setExerciseButtonsDisabled(true);
           startClock();
-          setStatus("Дайын. Камера денеңді толық көрсе, қайталауды санаймын.");
+          setStatus("Камера қосылды. Видео қазір көрсетіліп тұр, қозғалысты тану моделі жүктелуде…");
+          if (!window.tf || !window.poseDetection) throw new Error("Pose estimation кітапханасы жүктелмеді. Интернет байланысын тексер.");
+          try {
+            const webglReady = await tf.setBackend("webgl");
+            if (!webglReady) throw new Error("WebGL backend қолжетімсіз.");
+          } catch (webglError) {
+            const cpuReady = await tf.setBackend("cpu");
+            if (!cpuReady) throw webglError;
+          }
+          await tf.ready();
+          const nextDetector = await poseDetection.createDetector(poseDetection.SupportedModels.MoveNet, {
+            modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING
+          });
+          if (!active) {
+            nextDetector.dispose();
+            return;
+          }
+          detector = nextDetector;
+          canvas.hidden = false;
+          $("camera-live").textContent = "● Тікелей бақылау";
+          setStatus("Дайын. Денең толық көрінсін; отжимание мен отырып-тұруда камераға қырынан тұр. Қайталауды автоматты санаймын.");
           detectLoop();
         } catch (error) {
+          if (active) {
+            canvas.hidden = true;
+            $("camera-live").textContent = "● Камера қосулы · санау қолжетімсіз";
+            setStatus("Камера бейнесі ашық, бірақ автоматты санау қосылмады: " + error.message + " Камераны тоқтатып, демо таймерін пайдалануға болады.");
+            return;
+          }
           stopCamera();
           cameraStart.disabled = false;
           const message = error.name === "NotAllowedError"
             ? "Камераға рұқсат берілмеді. Браузер параметрлерінен рұқсат бер немесе демо режимін пайдалан."
             : error.name === "NotFoundError"
               ? "Камера табылмады. Камерасыз демо режимін пайдалан."
+              : error.name === "NotReadableError"
+                ? "Камераны ашу мүмкін болмады. Ол басқа қолданбада ашық емес екенін тексеріп, бетті қайта жүкте."
+                : error.name === "OverconstrainedError"
+                  ? "Таңдалған камера баптауы бұл құрылғыда жоқ. Басқа браузерді немесе камераны қолданып көр."
               : error.message || "Камераны іске қосу мүмкін болмады.";
           setStatus(message);
         }
@@ -365,6 +405,7 @@
       function stopCamera() {
         if (active) elapsedBeforeStart += Date.now() - startedAt;
         active = false;
+        starting = false;
         if (stream) stream.getTracks().forEach((track) => track.stop());
         stream = null;
         video.srcObject = null;
@@ -378,6 +419,7 @@
         cameraStart.disabled = false;
         cameraStart.textContent = "Камерамен бастау";
         stopButton.disabled = true;
+        setExerciseButtonsDisabled(false);
         updateMetrics();
       }
       function stopDemo() {
@@ -387,7 +429,7 @@
           demoToggle.textContent = "Демо таймерін жалғастыру";
           demoRep.disabled = true;
           stopButton.disabled = true;
-          document.querySelectorAll(".exercise").forEach((button) => button.disabled = false);
+          setExerciseButtonsDisabled(false);
           updateMetrics();
         }
       }
@@ -410,7 +452,7 @@
           demoToggle.textContent = "Демо таймерін тоқтату";
           demoRep.disabled = false;
           stopButton.disabled = false;
-          document.querySelectorAll(".exercise").forEach((button) => button.disabled = true);
+          setExerciseButtonsDisabled(true);
           setStatus("Демо таймері жүріп тұр. Қайталауды қолмен белгіле.");
         } else {
           stopDemo();
