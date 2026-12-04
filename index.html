@@ -8,82 +8,111 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #172b26;
-      --muted: #687a73;
-      --green: #157a56;
-      --green-dark: #105e43;
-      --mint: #e8f4ed;
-      --line: #e3ebe6;
+      --ink: #12241f;
+      --muted: #6f8079;
+      --green: #087c59;
+      --green-dark: #075b43;
+      --mint: #e7f6ee;
+      --line: #e3ece6;
       --paper: #fff;
-      --bg: #f5f8f6;
+      --bg: #f3f7f4;
       --orange: #fff4e5;
-      --shadow: 0 12px 35px rgba(27, 62, 46, .07);
+      --shadow: 0 18px 48px rgba(23, 55, 39, .075);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { margin: 0; background: radial-gradient(ellipse at 10% 0%, #e8f4ec 0, transparent 36%), var(--bg); color: var(--ink); }
     button, input { font: inherit; }
     button { cursor: pointer; }
-    .wrap { max-width: 1080px; padding: 22px 18px 48px; margin: auto; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+    .wrap { max-width: 1120px; padding: 26px 20px 48px; margin: auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 27px; animation: rise-in .55s both; }
     .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
-    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; color: white; background: var(--green); font-size: 18px; }
-    .privacy-chip { display: flex; align-items: center; gap: 7px; color: var(--green-dark); background: var(--mint); border-radius: 99px; padding: 9px 13px; font-size: 12px; font-weight: 700; }
-    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: end; margin-bottom: 27px; }
-    .eyebrow { color: var(--green); font-size: 12px; text-transform: uppercase; letter-spacing: 1.3px; font-weight: 800; }
-    h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.04; letter-spacing: -2px; margin: 12px 0; }
-    .hero p { color: var(--muted); line-height: 1.65; margin: 0; max-width: 610px; }
-    .hero-note { padding: 17px 18px; background: #edf4ef; border-radius: 18px; color: var(--green-dark); font-size: 13px; line-height: 1.55; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 15px; color: white; background: linear-gradient(145deg, #10a977, #075b43); font-size: 19px; box-shadow: 0 7px 17px #087c5938; }
+    .privacy-chip { display: flex; align-items: center; gap: 7px; color: var(--green-dark); background: #e7f4ec; border: 1px solid #d5eadd; border-radius: 99px; padding: 9px 13px; font-size: 12px; font-weight: 700; }
+    .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: end; margin-bottom: 22px; padding: 32px; border-radius: 28px; color: #f7fff9; background: radial-gradient(ellipse at 92% 10%, #32bd805c 0, transparent 36%), linear-gradient(122deg, #103b2e, #0b5b40 62%, #08734e); box-shadow: 0 22px 54px #0f513321; animation: rise-in .65s .05s both; }
+    .hero::after { content: ""; position: absolute; width: 270px; height: 270px; right: 12%; bottom: -218px; border: 1px solid #ffffff20; border-radius: 50%; box-shadow: 0 0 0 30px #ffffff08, 0 0 0 60px #ffffff06; }
+    .eyebrow { display: inline-flex; color: #cbf8dd; background: #ffffff12; border: 1px solid #ffffff1f; border-radius: 99px; padding: 7px 11px; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; }
+    h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.02; letter-spacing: -2.2px; margin: 15px 0; }
+    .hero p { color: #d3e9dc; line-height: 1.65; margin: 0; max-width: 610px; }
+    .hero-note { position: relative; z-index: 1; padding: 18px 19px; background: #ffffff12; border: 1px solid #ffffff22; border-radius: 19px; color: #e1f4e8; font-size: 13px; line-height: 1.65; backdrop-filter: blur(12px); }
+    .hero-note strong { color: #fff; }
     .grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(300px, .82fr); gap: 20px; align-items: start; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 22px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 23px; box-shadow: var(--shadow); padding: 23px; animation: rise-in .65s .12s both; transition: box-shadow .22s ease, transform .22s ease; }
+    .card:hover { box-shadow: 0 22px 58px rgba(23, 55, 39, .11); transform: translateY(-2px); }
     .card h2 { font-size: 18px; margin: 0; letter-spacing: -.4px; }
     .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .section-head h2 { font-size: 19px; }
     .step { color: var(--muted); font-size: 12px; }
     .fields { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #43564e; margin-bottom: 7px; }
-    input { width: 100%; padding: 12px 13px; border: 1px solid #dce6df; border-radius: 12px; background: #fbfdfb; color: var(--ink); outline: none; }
+    input { width: 100%; padding: 12px 13px; border: 1px solid #dce6df; border-radius: 12px; background: #fbfdfb; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; }
+    input:focus { border-color: #28a778; box-shadow: 0 0 0 4px #0c9a6417; }
     input:focus, button:focus-visible { outline: 3px solid #91ceb0; outline-offset: 2px; }
     .exercise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 21px; }
-    .exercise { text-align: left; min-height: 76px; padding: 12px; background: #fbfdfb; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); }
+    .exercise { text-align: left; min-height: 76px; padding: 12px; background: #fbfdfb; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .exercise:hover:not(:disabled) { transform: translateY(-2px); border-color: #9ccdb6; }
+    .exercise:disabled { cursor: not-allowed; opacity: .68; }
     .exercise strong { display: block; font-size: 14px; margin-top: 7px; }
     .exercise span { font-size: 19px; }
-    .exercise[aria-pressed="true"] { border-color: var(--green); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green); }
-    .camera-frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #18251f; border-radius: 17px; margin-top: 20px; display: grid; place-items: center; }
+    .exercise[aria-pressed="true"] { border-color: var(--green); background: linear-gradient(140deg, #e4f6eb, #f3fbf6); box-shadow: inset 0 0 0 1px var(--green), 0 6px 16px #117c5412; }
+    .camera-frame { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: radial-gradient(ellipse at 50% 40%, #254638, #111e19 78%); border: 1px solid #263d32; border-radius: 19px; margin-top: 20px; display: grid; place-items: center; box-shadow: inset 0 0 30px #00000032; }
     video, canvas { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; transform: scaleX(-1); }
     canvas { pointer-events: none; }
     .camera-placeholder { position: relative; z-index: 1; text-align: center; color: #eaf3ed; padding: 22px; max-width: 290px; }
     .camera-placeholder .cam-icon { font-size: 38px; margin-bottom: 8px; }
     .camera-placeholder p { margin: 6px 0 0; font-size: 12px; color: #b6c8bd; line-height: 1.5; }
-    .camera-live { position: absolute; z-index: 2; top: 12px; left: 12px; background: rgba(15, 28, 22, .72); color: white; padding: 7px 10px; border-radius: 99px; font-size: 11px; }
+    .camera-live { position: absolute; z-index: 2; top: 12px; left: 12px; background: rgba(15, 28, 22, .72); color: white; padding: 7px 10px; border-radius: 99px; font-size: 11px; backdrop-filter: blur(8px); }
     .status { min-height: 22px; margin: 12px 1px; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .btn { border: 0; border-radius: 12px; padding: 12px 14px; font-weight: 750; font-size: 13px; }
-    .btn-primary { color: white; background: var(--green); }
-    .btn-primary:hover { background: var(--green-dark); }
-    .btn-secondary { color: var(--green-dark); background: var(--mint); }
+    .btn { border: 0; border-radius: 13px; padding: 13px 14px; font-weight: 750; font-size: 13px; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .btn:hover:not(:disabled), .small-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary { color: white; background: linear-gradient(135deg, #0b9668, #087251); box-shadow: 0 7px 16px #087c5926; }
+    .btn-primary:hover { background: linear-gradient(135deg, #087c59, #075b43); box-shadow: 0 10px 20px #087c5933; }
+    .btn-secondary { color: var(--green-dark); background: var(--mint); border: 1px solid #d9eee1; }
     .btn:disabled { opacity: .48; cursor: not-allowed; }
-    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 17px 0; }
-    .metric { padding: 15px; border-radius: 15px; background: #f5f8f6; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .metric { position: relative; overflow: hidden; padding: 15px; border: 1px solid #e8efe9; border-radius: 17px; background: linear-gradient(145deg, #f8fbf8, #f0f7f2); }
+    .metric::after { content: ""; position: absolute; width: 66px; height: 66px; right: -30px; bottom: -38px; border-radius: 50%; background: #0c956312; }
     .metric span { color: var(--muted); font-size: 11px; }
-    .metric strong { display: block; font-size: 29px; letter-spacing: -1px; margin-top: 4px; }
+    .metric strong { display: block; font-size: 30px; letter-spacing: -1px; margin-top: 4px; }
     .metric small { font-size: 13px; font-weight: 650; color: var(--muted); }
-    .demo-box { background: #f5f8f6; border-radius: 15px; padding: 14px; margin-top: 14px; }
+    .goal-box { padding: 15px; background: #f7faf7; border: 1px solid #e8efe9; border-radius: 17px; }
+    .goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .goal-fields label { font-size: 11px; }
+    .goal-fields input { padding: 10px 11px; background: white; font-weight: 700; }
+    .metric-adjust { display: flex; align-items: center; gap: 9px; margin-top: 4px; }
+    .metric-adjust strong { min-width: 37px; text-align: center; margin: 0; font-variant-numeric: tabular-nums; }
+    .adjust-btn { width: 28px; height: 28px; padding: 0; border: 1px solid #dce9df; border-radius: 9px; background: white; color: var(--green-dark); font-weight: 800; transition: background .18s, transform .18s; }
+    .adjust-btn:hover { background: var(--mint); transform: scale(1.05); }
+    .goal-progress { margin-top: 13px; }
+    .goal-progress-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--muted); font-size: 10px; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: #e6eee8; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #19b47a, #087251); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+    .goal-feedback { min-height: 18px; margin: 11px 0 0; color: var(--green-dark); font-size: 11px; font-weight: 700; }
+    .goal-feedback.reached { animation: goal-pop .45s both; }
+    .demo-box { background: #f5f8f6; border: 1px solid #edf1ed; border-radius: 16px; padding: 14px; margin-top: 14px; }
     .demo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 750; font-size: 13px; }
     .demo-top span { color: #9a6014; font-size: 11px; background: var(--orange); border-radius: 99px; padding: 5px 8px; }
     .demo-box p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 9px 0 12px; }
     .demo-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .small-btn { border: 1px solid var(--line); background: white; color: var(--ink); border-radius: 10px; padding: 9px 11px; font-weight: 700; font-size: 12px; }
+    .small-btn { border: 1px solid var(--line); background: white; color: var(--ink); border-radius: 11px; padding: 9px 11px; font-weight: 700; font-size: 12px; transition: transform .18s ease, background .18s ease; }
     .info { margin-top: 17px; padding: 15px; border: 1px solid #e8eee9; border-radius: 15px; }
     .info h3 { font-size: 13px; margin: 0 0 7px; }
     .info p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
     .safety { background: var(--orange); border-color: #f3e3ca; }
-    .foot { color: #84928b; font-size: 11px; text-align: center; margin: 21px 0 0; line-height: 1.5; }
+    .foot { color: #84928b; font-size: 11px; text-align: center; margin: 21px 0 0; line-height: 1.65; }
+    .author { margin: 20px 0 0; color: #597168; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .15px; }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes goal-pop { 0% { transform: scale(.96); } 55% { transform: scale(1.025); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
     @media (max-width: 760px) {
-      .wrap { padding: 17px 14px 32px; }
+      .wrap { padding: 16px 13px 30px; }
       header { margin-bottom: 23px; }
-      .hero { grid-template-columns: 1fr; gap: 15px; margin-bottom: 18px; }
+      .hero { grid-template-columns: 1fr; gap: 17px; margin-bottom: 16px; padding: 23px 20px; border-radius: 23px; }
       .grid { grid-template-columns: 1fr; }
-      .card { padding: 18px; border-radius: 19px; }
+      .card { padding: 18px; border-radius: 20px; }
       h1 { letter-spacing: -1.5px; }
     }
     @media (max-width: 390px) {
@@ -91,6 +120,7 @@
       .exercise { padding: 10px 8px; }
       .exercise strong { font-size: 12px; }
       .fields { grid-template-columns: 1fr 96px; }
+      .goal-box { padding: 13px; }
     }
   </style>
 </head>
@@ -146,8 +176,35 @@
         <div class="section-head"><h2 id="result-title">Нәтиже</h2><span class="step" id="welcome">Дайынсың ба?</span></div>
         <div class="step" id="profile-summary" style="margin:-9px 0 12px">Атың мен жасыңды енгізсең, профилің осында көрінеді.</div>
         <div class="metrics">
-          <div class="metric"><span>Қайталау</span><strong id="reps">0</strong><small>рет</small></div>
-          <div class="metric"><span>Уақыт</span><strong id="time">00:00</strong><small>мин : сек</small></div>
+          <div class="metric">
+            <span>Қайталау</span>
+            <div class="metric-adjust">
+              <button class="adjust-btn" id="rep-minus" type="button" aria-label="Қайталауды біреуге азайту">−</button>
+              <strong id="reps">0</strong>
+              <button class="adjust-btn" id="rep-plus" type="button" aria-label="Қайталауға бір қосу">+</button>
+            </div>
+            <small>рет · қолмен түзетуге болады</small>
+          </div>
+          <div class="metric"><span>Өткен уақыт</span><strong id="time">00:00</strong><small>мин : сек</small></div>
+        </div>
+        <div class="goal-box">
+          <div class="section-head" style="margin-bottom:12px">
+            <h2 style="font-size:14px">Бүгінгі мақсатың</h2>
+            <span class="step">Өзгерте аласың</span>
+          </div>
+          <div class="goal-fields">
+            <div><label for="rep-goal">Қайталау мақсаты</label><input id="rep-goal" type="number" min="1" max="9999" step="1" value="12" inputmode="numeric"></div>
+            <div><label for="time-goal">Уақыт мақсаты · мин</label><input id="time-goal" type="number" min="1" max="240" step="1" value="5" inputmode="numeric"></div>
+          </div>
+          <div class="goal-progress">
+            <div class="goal-progress-row"><span>Қайталау</span><span id="rep-progress-label">0 / 12</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Қайталау мақсатының орындалуы" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div class="progress-fill" id="rep-progress"></div></div>
+          </div>
+          <div class="goal-progress">
+            <div class="goal-progress-row"><span>Уақыт</span><span id="time-progress-label">00:00 / 05:00</span></div>
+            <div class="progress-track" role="progressbar" aria-label="Уақыт мақсатының орындалуы" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0"><div class="progress-fill" id="time-progress"></div></div>
+          </div>
+          <p class="goal-feedback" id="goal-feedback" aria-live="polite">Мақсаттарыңды өзіңе ыңғайлап қой.</p>
         </div>
         <div class="demo-box">
           <div class="demo-top">Камерасыз демо <span>САНАҚ ҮЛГІСІ</span></div>
@@ -168,6 +225,7 @@
         <p class="foot">Санау — шамамен алынған көмекші көрсеткіш. Қалыпты өзіңе ыңғайлап орында; ауырсыну болса жаттығуды тоқтат.</p>
       </aside>
     </div>
+    <footer class="author">Сайтты жасаған — Макенский</footer>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js"></script>
@@ -188,6 +246,13 @@
       const demoRep = $("demo-rep");
       const repsView = $("reps");
       const timeView = $("time");
+      const repGoalInput = $("rep-goal");
+      const timeGoalInput = $("time-goal");
+      const repProgress = $("rep-progress");
+      const timeProgress = $("time-progress");
+      const repProgressTrack = repProgress.parentElement;
+      const timeProgressTrack = timeProgress.parentElement;
+      const goalFeedback = $("goal-feedback");
       const exercises = {
         pushup: { label: "Отжимание", down: 90, up: 155 },
         squat: { label: "Отырып-тұру", down: 105, up: 160 },
@@ -206,11 +271,42 @@
       let lastPoseAt = 0;
 
       function setStatus(message) { status.textContent = message; }
+      function getGoal(input, fallback, min, max) {
+        const value = Number(input.value);
+        return Number.isFinite(value) && value >= min ? Math.min(Math.floor(value), max) : fallback;
+      }
+      function formatTime(seconds) {
+        return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+      }
       function updateMetrics() {
         repsView.textContent = String(reps);
         const total = elapsedBeforeStart + (active || demo ? Date.now() - startedAt : 0);
         const seconds = Math.floor(total / 1000);
-        timeView.textContent = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+        const repGoal = getGoal(repGoalInput, 12, 1, 9999);
+        const timeGoal = getGoal(timeGoalInput, 5, 1, 240) * 60;
+        const repPercent = Math.min(100, reps / repGoal * 100);
+        const timePercent = Math.min(100, seconds / timeGoal * 100);
+        const repReached = reps >= repGoal;
+        const timeReached = seconds >= timeGoal;
+        timeView.textContent = formatTime(seconds);
+        repProgress.style.width = repPercent + "%";
+        timeProgress.style.width = timePercent + "%";
+        $("rep-progress-label").textContent = reps + " / " + repGoal;
+        $("time-progress-label").textContent = formatTime(seconds) + " / " + formatTime(timeGoal);
+        repProgressTrack.setAttribute("aria-valuemax", String(repGoal));
+        repProgressTrack.setAttribute("aria-valuenow", String(Math.min(reps, repGoal)));
+        timeProgressTrack.setAttribute("aria-valuemax", String(timeGoal));
+        timeProgressTrack.setAttribute("aria-valuenow", String(Math.min(seconds, timeGoal)));
+        goalFeedback.classList.toggle("reached", repReached || timeReached);
+        if (repReached && timeReached) {
+          goalFeedback.textContent = "Жарайсың! Екі мақсатыңа да жеттің.";
+        } else if (repReached) {
+          goalFeedback.textContent = "Қайталау мақсаты орындалды! Уақытты өз қарқыныңмен жалғастыр.";
+        } else if (timeReached) {
+          goalFeedback.textContent = "Уақыт мақсаты орындалды! Қайталауды жайлы қарқынмен аяқта.";
+        } else {
+          goalFeedback.textContent = "Мақсаттарыңды өзіңе ыңғайлап қой.";
+        }
       }
       function startClock() {
         elapsedBeforeStart = 0;
@@ -225,6 +321,7 @@
         document.querySelectorAll(".exercise").forEach((button) => {
           button.setAttribute("aria-pressed", String(button.dataset.exercise === key));
         });
+        updateMetrics();
       }
       function setExerciseButtonsDisabled(disabled) {
         document.querySelectorAll(".exercise").forEach((button) => { button.disabled = disabled; });
@@ -462,6 +559,23 @@
       demoRep.addEventListener("click", () => {
         if (demo) { reps += 1; updateMetrics(); }
       });
+      $("rep-plus").addEventListener("click", () => {
+        reps += 1;
+        updateMetrics();
+      });
+      $("rep-minus").addEventListener("click", () => {
+        reps = Math.max(0, reps - 1);
+        updateMetrics();
+      });
+      function normalizeGoal(input, min, max) {
+        const value = Number(input.value);
+        input.value = String(Number.isFinite(value) ? Math.min(max, Math.max(min, Math.floor(value))) : min);
+        updateMetrics();
+      }
+      repGoalInput.addEventListener("input", updateMetrics);
+      timeGoalInput.addEventListener("input", updateMetrics);
+      repGoalInput.addEventListener("change", () => normalizeGoal(repGoalInput, 1, 9999));
+      timeGoalInput.addEventListener("change", () => normalizeGoal(timeGoalInput, 1, 240));
       $("person-name").addEventListener("input", (event) => {
         const name = event.target.value.trim();
         $("welcome").textContent = name ? name + ", сәттілік!" : "Дайынсың ба?";
